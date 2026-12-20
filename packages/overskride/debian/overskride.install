@@ -1,0 +1,7 @@
+usr/bin/overskride
+usr/share/applications/io.github.kaii_lb.Overskride.desktop
+usr/share/metainfo/io.github.kaii_lb.Overskride.metainfo.xml
+usr/share/glib-2.0/schemas/io.github.kaii_lb.Overskride.gschema.xml
+usr/share/icons/hicolor/scalable/apps/io.github.kaii_lb.Overskride.svg
+usr/share/icons/hicolor/symbolic/apps/io.github.kaii_lb.Overskride-symbolic.svg
+usr/share/overskride/overskride.gresource

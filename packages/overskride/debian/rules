@@ -1,0 +1,42 @@
+#!/usr/bin/make -f
+
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+export DEB_LDFLAGS_MAINT_APPEND = -Wl,-z,defs
+
+%:
+	dh $@ --buildsystem=meson
+
+# RUST_LOG=off глушит поток служебного вывода cargo в логе сборки;
+# предупреждения компилятора всё равно проходят.
+export RUST_LOG = off
+
+# debhelper передаёт meson --buildtype=plain, а src/meson.build выбирает между
+# cargo --release и debug по buildtype (get_option('buildtype') == 'release').
+# Без явного флага в репозиторий попал бы неоптимизированный отладочный
+# бинарник, поэтому buildtype фиксируется явно.
+conf_flags = \
+	-Dbuildtype=release
+
+override_dh_auto_configure:
+	dh_auto_configure -- $(conf_flags)
+
+# Никакие тесты не собираются и не запускаются — общее правило репозитория.
+# Апстрим регистрирует проверки валидности файлов (desktop-file-validate,
+# appstream, schema) как meson-тесты; ни одна из них здесь не выполняется.
+override_dh_auto_test:
+
+# src/meson.build копирует сгенерированный src/config.rs из каталога сборки в
+# каталог исходников (run_command('cp', ...)). Убираем его при clean, чтобы
+# дерево исходников оставалось чистым после сборки (dpkg-source проверяет это
+# в полных сборках).
+override_dh_auto_clean:
+	dh_auto_clean
+	rm -f src/config.rs
+
+# Единственный бинарный пакет: без явного --destdir dh_auto_install ставит
+# файлы прямо в debian/overskride, а dh_install ищет их в debian/tmp и падает
+# с «Cannot find ...». Явный destdir возвращает сборку к обычной схеме: файлы
+# попадают в debian/tmp, их переносит debian/overskride.install, а
+# dh_missing --fail-missing проверяет, что ничего не забыто.
+override_dh_auto_install:
+	dh_auto_install --destdir=debian/tmp

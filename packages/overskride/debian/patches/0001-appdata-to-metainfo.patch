@@ -1,0 +1,24 @@
+Description: Install AppStream metadata into the standard metainfo directory
+ The FDO AppStream specification places metadata files in
+ /usr/share/metainfo; installing a *.appdata.xml into /usr/share/appdata is
+ the legacy location. Install the metadata as
+ io.github.kaii_lb.Overskride.metainfo.xml under /usr/share/metainfo.
+Author: AI-agent <noreply@example.com>
+Forwarded: not-needed
+Last-Update: 2026-12-20
+
+--- a/data/meson.build
++++ b/data/meson.build
+@@ -14,10 +14,10 @@
+ 
+ appstream_file = i18n.merge_file(
+         input: 'io.github.kaii_lb.Overskride.appdata.xml.in',
+-       output: 'io.github.kaii_lb.Overskride.appdata.xml',
++       output: 'io.github.kaii_lb.Overskride.metainfo.xml',
+        po_dir: '../po',
+       install: true,
+-  install_dir: join_paths(get_option('datadir'), 'appdata')
++  install_dir: join_paths(get_option('datadir'), 'metainfo')
+ )
+ 
+ appstream_util = find_program('appstream-util', required: false)

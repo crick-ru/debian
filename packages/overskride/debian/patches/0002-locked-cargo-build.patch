@@ -1,0 +1,18 @@
+Description: Build with cargo --locked
+ Pass --locked to cargo so the build uses exactly the crate versions pinned in
+ the Cargo.lock shipped in the tarball instead of silently re-resolving the
+ dependency tree on a different cargo version.
+Author: AI-agent <noreply@example.com>
+Forwarded: not-needed
+Last-Update: 2026-12-20
+
+--- a/src/meson.build
++++ b/src/meson.build
+@@ -49,6 +49,7 @@
+ cargo_bin  = find_program('cargo')
+ cargo_opt  = [ '--manifest-path', meson.project_source_root() / 'Cargo.toml' ]
+ cargo_opt += [ '--target-dir', meson.project_build_root()  / 'src' ]
++cargo_opt += [ '--locked' ]
+ cargo_env  = [ 'CARGO_HOME=' + meson.project_build_root()  / 'cargo-home' ]
+ 
+ if get_option('buildtype') == 'release'

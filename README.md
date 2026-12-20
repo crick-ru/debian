@@ -52,6 +52,8 @@
 | `pwvucontrol` | [🔗](packages/pwvucontrol/README.md) | 0.5.3 | регулятор громкости на GTK 4 + Rust; **нет в Debian** |
 | `fdk-aac` | [🔗](packages/fdk-aac/README.md) | 2.0.3 | AAC-кодек для pipewire |
 | `pulseaudio` | [🔗](packages/pulseaudio/README.md) | 17.0 | **только клиентские библиотеки**, демон не публикуется |
+| **Bluetooth** | | | |
+| `overskride` | [🔗](packages/overskride/README.md) | 0.6.6 | Bluetooth/OBEX-клиент на GTK 4 + Rust; **нет в Debian** |
 | **Терминал** | | | |
 | `libtsm` | [🔗](packages/libtsm/README.md) | 4.8.0 | конечный автомат терминала для KMSCON |
 | `kmscon` | [🔗](packages/kmscon/README.md) | 10.0.3 | терминальный эмулятор на DRM/KMS, без X11 |

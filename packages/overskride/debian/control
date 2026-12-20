@@ -1,0 +1,51 @@
+Source: overskride
+Section: net
+Priority: optional
+Maintainer: AI-agent <noreply@example.com>
+# В Debian overskride отсутствует (проверено по packages.debian.org,
+# sources.debian.org и tracker.debian.org — нет ни в trixie, ни в sid), поэтому
+# упаковка написана с нуля по upstream-исходникам:
+#   * документация не собирается: man-страницы и *-doc в апстриме отсутствуют,
+#     пакеты *-doc/-examples/-tests не публикуются;
+#   * тесты не собираются и не запускаются (override_dh_auto_test пуст,
+#     каталог debian/tests не создаётся);
+#   * X11 не используется: приложение GTK4, X11-специфичного кода нет, сборка
+#     идёт против GTK 4 этого репозитория, где X11-бэкенда нет;
+#   * dbgsym-пакеты не собираются (общее правило scripts/build-package.sh);
+#   * Bluetooth (bluez) — общается с демоном BlueZ через D-Bus, поэтому
+#     libbluetooth-dev не нужен; на этапе сборки cargo ходит в сеть (crates.io),
+#     список версий crate-ов зафиксирован в Cargo.lock из тарбола.
+Build-Depends:
+ debhelper-compat (= 13),
+ blueprint-compiler,
+ cargo,
+ desktop-file-utils,
+ gettext,
+ libadwaita-1-dev,
+ libdbus-1-dev,
+ libglib2.0-dev,
+ libgtk-4-dev,
+ libpulse-dev,
+ meson (>= 0.62.0),
+ pkgconf,
+ rustc,
+Standards-Version: 4.7.4
+Homepage: https://github.com/kaii-lb/overskride
+Vcs-Browser: https://github.com/kaii-lb/overskride
+Vcs-Git: https://github.com/kaii-lb/overskride.git
+Rules-Requires-Root: no
+
+Package: overskride
+Architecture: any
+Depends:
+ ${misc:Depends},
+ ${shlibs:Depends},
+Recommends:
+ bluez,
+Description: simple but powerful Bluetooth and OBEX client
+ Overskride is a Bluetooth and OBEX client for the desktop: it enumerates
+ Bluetooth devices known and in range, handles authentication (including
+ passkey confirmation), sends and receives files over OBEX, manages adapters,
+ audio profiles and battery polling, and sorts devices by signal strength.
+ .
+ It is written in Rust against GTK4 and libadwaita and is DE/WM agnostic.
