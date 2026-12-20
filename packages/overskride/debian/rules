@@ -10,16 +10,6 @@ export DEB_LDFLAGS_MAINT_APPEND = -Wl,-z,defs
 # предупреждения компилятора всё равно проходят.
 export RUST_LOG = off
 
-# debhelper передаёт meson --buildtype=plain, а src/meson.build выбирает между
-# cargo --release и debug по buildtype (get_option('buildtype') == 'release').
-# Без явного флага в репозиторий попал бы неоптимизированный отладочный
-# бинарник, поэтому buildtype фиксируется явно.
-conf_flags = \
-	-Dbuildtype=release
-
-override_dh_auto_configure:
-	dh_auto_configure -- $(conf_flags)
-
 # Никакие тесты не собираются и не запускаются — общее правило репозитория.
 # Апстрим регистрирует проверки валидности файлов (desktop-file-validate,
 # appstream, schema) как meson-тесты; ни одна из них здесь не выполняется.

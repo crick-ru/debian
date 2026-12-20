@@ -1,2 +1,3 @@
 0001-appdata-to-metainfo.patch
 0002-locked-cargo-build.patch
+0003-buildtype-release.patch

@@ -1,0 +1,20 @@
+Description: Treat debhelper's plain meson buildtype as a release build
+ debhelper (compat 13) configures meson with --buildtype=plain, while
+ src/meson.build only enables cargo --release for buildtype 'release'.
+ Without a change the packaged binary would be an unoptimized debug build.
+ Treat everything but an explicit 'debug' build as a release build.
+Author: AI-agent <noreply@example.com>
+Forwarded: not-needed
+Last-Update: 2026-12-20
+
+--- a/src/meson.build
++++ b/src/meson.build
+@@ -52,7 +52,7 @@
+ cargo_opt += [ '--locked' ]
+ cargo_env  = [ 'CARGO_HOME=' + meson.project_build_root()  / 'cargo-home' ]
+ 
+-if get_option('buildtype') == 'release'
++if get_option('buildtype') != 'debug'
+   cargo_opt += [ '--release' ]
+   rust_target = 'release'
+ else

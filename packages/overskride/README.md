@@ -66,11 +66,11 @@ Tarball взят из GitHub release **v0.6.6** (git tag, опубликован
   (`custom_target('blueprints')` в `src/meson.build`).
 - GResource, desktop-файл, AppStream metainfo, GSchema и иконки — файлы
   данных, приходят готовыми в тарболе.
-- Release-профиль сборки: debhelper передаёт meson `--buildtype=plain`, а
-  `src/meson.build` выбирает между `cargo --release` и debug по
-  `get_option('buildtype')`. Чтобы в репозиторий не попал неоптимизированный
-  отладочный бинарник, `debian/rules` фиксирует `-Dbuildtype=release` явно
-  (`conf_flags`).
+- Release-профиль сборки: debhelper (compat 13) конфигурирует meson с
+  `--buildtype=plain`, а `src/meson.build` включает cargo `--release` только
+  для `buildtype == 'release'`. Патч `0003-buildtype-release.patch`
+  трактует любой buildtype, кроме `debug`, как release: в репозиторий
+  попадает оптимизированный бинарник, а не debug.
 
 ## Патчи
 
@@ -83,6 +83,10 @@ Tarball взят из GitHub release **v0.6.6** (git tag, опубликован
 2. `0002-locked-cargo-build.patch` — в вызов cargo в `src/meson.build`
    добавляется `--locked`: сборка обязана использовать ровно версии
    crate-ов из `Cargo.lock` тарбола, а не переразрешать дерево зависимостей.
+3. `0003-buildtype-release.patch` — debhelper конфигурирует meson с
+   `--buildtype=plain`, а апстрим включает `cargo --release` только для
+   `buildtype == 'release'`; патч трактует любой buildtype, кроме `debug`,
+   как release, чтобы в пакет попадал оптимизированный бинарник.
 
 ## Изменения ABI
 
