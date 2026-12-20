@@ -3745,6 +3745,13 @@ jobs:
           echo "Installing: ${debs[*]}"
           apt-get install -y --no-install-recommends "${debs[@]}"
 
+      - name: Install Rust toolchain 1.95.0 via rustup
+        run: |
+          # ironbar требует rustc >= 1.87 (zbus/mlua/time/vergen) и >= 1.95 (sysinfo);
+          # trixie даёт rustc 1.85.1, которого Cargo.lock пакета не принимает.
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain 1.95.0 --profile minimal
+          echo "$HOME/.cargo/bin" >> $GITHUB_PATH
+
       - name: Build package (cached, reuses unchanged results)
         uses: ./.github/actions/build-deb
         with:

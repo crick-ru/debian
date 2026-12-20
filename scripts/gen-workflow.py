@@ -158,6 +158,23 @@ LEVEL_ALIASES = {
 
 DEFAULT_RUNNER = 'ubuntu-latest'
 
+# Пакеты на cargo, требующие rustc новее, чем в trixie (1.85.1): их
+# Cargo.lock/код рассчитаны на свежий toolchain, и старый rustc роняет
+# сборку. Для таких пакетов job ставит тулчейн через rustup (см. render).
+# При апгрейде пакета версия здесь должна покрывать требования его крейтов.
+RUSTUP_TOOLCHAIN = {
+    'ironbar': '1.95.0',
+}
+
+# Обоснование для комментария в шаге установки тулчейна: ключ - имя пакета,
+# значение - список строк-комментариев.
+RUSTUP_TOOLCHAIN_REASONS = {
+    'ironbar': [
+        '# ironbar требует rustc >= 1.87 (zbus/mlua/time/vergen) и >= 1.95 (sysinfo);',
+        '# trixie даёт rustc 1.85.1, которого Cargo.lock пакета не принимает.',
+    ],
+}
+
 
 def runner_for(package):
     """Строка runs-on для пакета."""
@@ -576,6 +593,19 @@ def render(packages, order, level, build_deps):
                 add('          )')
                 add('          echo "Installing: ${debs[*]}"')
                 add('          apt-get install -y --no-install-recommends "${debs[@]}"')
+            # Пакеты на cargo, чьё дерево зависимостей требует rustc новее,
+            # чем 1.85.1 из trixie: ставим нужный тулчейн через rustup. Без
+            # этого карта версий в Cargo.lock пакета не собирается старым
+            # rustc (проверка rust-version в крейтах, let-chains в коде).
+            toolchain = RUSTUP_TOOLCHAIN.get(name)
+            if toolchain:
+                add('')
+                add('      - name: Install Rust toolchain %s via rustup' % toolchain)
+                add('        run: |')
+                for reason in RUSTUP_TOOLCHAIN_REASONS[name]:
+                    add('          %s' % reason)
+                add('          curl --proto \'=https\' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain %s --profile minimal' % toolchain)
+                add('          echo "$HOME/.cargo/bin" >> $GITHUB_PATH')
             add('')
             add('      - name: Build package (cached, reuses unchanged results)')
             add('        uses: ./.github/actions/build-deb')
